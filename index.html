@@ -1,0 +1,1717 @@
+
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero Rumore — Pulizia Mentale & Pronto Soccorso</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            850: '#141e33',
+                            800: '#1e293b',
+                        },
+                        amber: {
+                            450: '#f59e0b',
+                        },
+                        sage: {
+                            400: '#74a892',
+                            500: '#528b74',
+                            600: '#3d6e5b',
+                            900: '#1c352b',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090d16;
+            color: #e2e8f0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Animazione Cerchio Respirazione Quadrata */
+        .breath-circle {
+            transition: transform 4s linear, background-color 1s ease, box-shadow 1s ease;
+        }
+        .breath-inhale {
+            transform: scale(1.45);
+            background-color: rgba(116, 168, 146, 0.25);
+            box-shadow: 0 0 40px rgba(116, 168, 146, 0.45);
+            border-color: #74a892;
+        }
+        .breath-hold-in {
+            transform: scale(1.45);
+            background-color: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 45px rgba(245, 158, 11, 0.4);
+            border-color: #f59e0b;
+        }
+        .breath-exhale {
+            transform: scale(0.85);
+            background-color: rgba(56, 189, 248, 0.15);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+            border-color: #38bdf8;
+        }
+        .breath-hold-out {
+            transform: scale(0.85);
+            background-color: rgba(148, 163, 184, 0.1);
+            box-shadow: 0 0 15px rgba(148, 163, 184, 0.15);
+            border-color: #64748b;
+        }
+
+        /* Animazione Brucia Paura */
+        @keyframes burnAway {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: brightness(1) blur(0px);
+            }
+            35% {
+                opacity: 0.9;
+                transform: scale(1.02) translateY(-4px);
+                filter: sepia(1) saturate(5) hue-rotate(-25deg) brightness(1.4) blur(1px);
+                border-color: #f97316;
+                box-shadow: 0 0 30px rgba(249, 115, 22, 0.6);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.92) translateY(-28px);
+                filter: sepia(1) saturate(8) hue-rotate(-40deg) brightness(0.3) blur(8px);
+            }
+        }
+        .burning {
+            animation: burnAway 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .tab-active {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(116, 168, 146, 0.12));
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200 pb-24 md:pb-12">
+
+    <!-- Toast Notification (Mai usare alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 md:px-0"></div>
+
+    <!-- Header Principale -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-sage-500/20 border border-amber-500/30 flex items-center justify-center shadow-lg shadow-amber-500/5">
+                    <i data-lucide="compass" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg md:text-xl tracking-tight text-white">
+                        Zero Rumore
+                    </h1>
+                    <p class="text-xs text-slate-400">Qui e ora, al sicuro nella tua mente</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Pulsante Condividi -->
+                <button onclick="shareApp()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white font-semibold text-xs md:text-sm transition-all flex items-center gap-1.5 active:scale-95" title="Condividi con qualcuno che ne ha bisogno">
+                    <i data-lucide="share-2" class="w-4 h-4 text-sage-400"></i>
+                    <span class="hidden sm:inline">Aiuta un amico</span>
+                </button>
+
+                <!-- Quick Emergency Button sempre visibile -->
+                <button onclick="switchTab('pronto-soccorso'); startEmergencyFlow();" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs md:text-sm transition-all flex items-center gap-1.5 shadow-lg shadow-amber-500/20 active:scale-95">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span>Calma Subito</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigazione Desktop -->
+        <nav class="hidden md:block border-t border-slate-800/50 bg-slate-900/40">
+            <div class="max-w-5xl mx-auto px-4 py-2 grid grid-cols-5 gap-2">
+                <button onclick="switchTab('pronto-soccorso')" id="nav-desk-pronto-soccorso" class="tab-btn tab-active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-transparent text-sm font-medium transition-all hover:bg-slate-800/60">
+                    <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                    <span>1. Pronto Soccorso</span>
+                </button>
+                <button onclick="switchTab('tritatutto')" id="nav-desk-tritatutto" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-transparent text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/60 hover:text-slate-200">
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                    <span>2. Tritatutto Paure</span>
+                </button>
+                <button onclick="switchTab('prove')" id="nav-desk-prove" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-transparent text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/60 hover:text-slate-200">
+                    <i data-lucide="dumbbell" class="w-4 h-4"></i>
+                    <span>3. Le Prove Pratiche</span>
+                </button>
+                <button onclick="switchTab('rotta')" id="nav-desk-rotta" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-transparent text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/60 hover:text-slate-200">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>4. 101 Desideri</span>
+                </button>
+                <button onclick="switchTab('storia')" id="nav-desk-storia" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-transparent text-sm font-medium text-slate-400 transition-all hover:bg-slate-800/60 hover:text-slate-200">
+                    <i data-lucide="book-open-heart" class="w-4 h-4"></i>
+                    <span>La Storia</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- Banner Motivazione e Calma Interiore -->
+        <div class="mb-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-sage-500/30 p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-sage-500/15 text-sage-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="feather" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-sage-400 mb-1">Ancora di Calma Interiore</p>
+                    <p id="calm-quote-text" class="font-display font-medium text-sm md:text-base text-slate-100 leading-relaxed">
+                        "Tu non sei i tuoi pensieri: sei il cielo sereno che li osserva passare senza farsi travolgere."
+                    </p>
+                </div>
+            </div>
+            <button onclick="nextCalmQuote()" class="w-full sm:w-auto shrink-0 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-sage-500/40 text-slate-200 hover:text-sage-300 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 active:scale-95">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sage-400"></i>
+                <span>Nuova frase di calma</span>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             SCHEDA 1: PRONTO SOCCORSO (Triage & Spegni il fuoco subito)
+             ===================================================================== -->
+        <section id="tab-pronto-soccorso" class="tab-content space-y-6">
+            
+            <!-- Triage Immediato: "Come ti senti adesso?" -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 border border-slate-800 p-6 md:p-7 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-12 -bottom-12 w-48 h-48 bg-sage-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1.5">
+                        Guida Rapida Anti-Loop • Non devi sforzarti di pensare
+                    </p>
+                    <h2 class="font-display text-2xl md:text-3xl font-bold text-white mb-2">
+                        Come ti senti in questo momento?
+                    </h2>
+                    <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
+                        Scegli quello che assomiglia di più a ciò che stai provando ora: ti porto subito all'esercizio testato sul campo per scaricare la tensione.
+                    </p>
+
+                    <!-- 3 Griglie Triage Reali e Cliccabili -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        <button onclick="handleTriage('anxiety')" class="group text-left p-4 md:p-5 rounded-2xl bg-slate-950/90 hover:bg-slate-800/90 border border-amber-500/35 hover:border-amber-400 transition-all active:scale-[0.98] flex flex-col justify-between gap-3 shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                    <i data-lucide="activity" class="w-5 h-5"></i>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all"></i>
+                            </div>
+                            <div>
+                                <span class="block font-display font-bold text-base text-white group-hover:text-amber-300 transition-colors">
+                                    Ho l'ansia a mille / cuore in gola
+                                </span>
+                                <span class="block text-xs text-slate-400 mt-1 leading-relaxed">
+                                    Avvia subito il respiro guidato 4-4-4-4 e la pulizia Ho'oponopono per frenare il corpo.
+                                </span>
+                            </div>
+                        </button>
+
+                        <button onclick="handleTriage('overthinking')" class="group text-left p-4 md:p-5 rounded-2xl bg-slate-950/90 hover:bg-slate-800/90 border border-orange-500/35 hover:border-orange-400 transition-all active:scale-[0.98] flex flex-col justify-between gap-3 shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center">
+                                    <i data-lucide="flame" class="w-5 h-5"></i>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-500 group-hover:text-orange-400 group-hover:translate-x-1 transition-all"></i>
+                            </div>
+                            <div>
+                                <span class="block font-display font-bold text-base text-white group-hover:text-orange-300 transition-colors">
+                                    La testa non si ferma / rimugino
+                                </span>
+                                <span class="block text-xs text-slate-400 mt-1 leading-relaxed">
+                                    Apri il Tritatutto delle Paure per buttare fuori il peso, filtrarlo e bruciarlo.
+                                </span>
+                            </div>
+                        </button>
+
+                        <button onclick="handleTriage('stuck')" class="group text-left p-4 md:p-5 rounded-2xl bg-slate-950/90 hover:bg-slate-800/90 border border-sage-500/35 hover:border-sage-400 transition-all active:scale-[0.98] flex flex-col justify-between gap-3 shadow-lg">
+                            <div class="flex items-center justify-between">
+                                <span class="w-10 h-10 rounded-xl bg-sage-500/15 text-sage-400 flex items-center justify-center">
+                                    <i data-lucide="compass" class="w-5 h-5"></i>
+                                </span>
+                                <i data-lucide="arrow-right" class="w-4 h-4 text-slate-500 group-hover:text-sage-400 group-hover:translate-x-1 transition-all"></i>
+                            </div>
+                            <div>
+                                <span class="block font-display font-bold text-base text-white group-hover:text-sage-300 transition-colors">
+                                    Mi sento bloccato / giù di corda
+                                </span>
+                                <span class="block text-xs text-slate-400 mt-1 leading-relaxed">
+                                    Vai alle Prove Pratiche sul campo per sbloccare l'energia e riprendere il timone.
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Percorso Guidato 3 Step -->
+            <div id="emergency-steps-container" class="space-y-6">
+                
+                <!-- STEP 1: Respirazione Tattica / Quadrata -->
+                <div id="step-1-card" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 md:p-6 transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-sage-500/15 text-sage-400 font-display font-bold flex items-center justify-center select-none">1</span>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-white">Respirazione Quadrata (4-4-4-4)</h3>
+                                <p class="text-xs text-slate-400">Ripristina il freno fisiologico in 60 secondi</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="breath-cycles-badge" class="text-xs text-slate-400 font-medium select-none">Cicli completati: 0</span>
+                            <button id="breath-toggle-btn" onclick="toggleBreathing()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-sm font-semibold transition-all flex items-center gap-1.5">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span>Avvia Respiro</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Area Visiva Cerchio -->
+                    <div class="my-6 py-8 rounded-2xl bg-slate-950/70 border border-slate-800/80 flex flex-col items-center justify-center relative min-h-[240px]">
+                        <div id="breath-circle" class="breath-circle w-32 h-32 rounded-full border-2 border-slate-600 bg-slate-800/40 flex flex-col items-center justify-center text-center p-2">
+                            <span id="breath-instruction" class="font-display font-bold text-sm text-white">Pronto</span>
+                            <span id="breath-timer" class="text-2xl font-display font-extrabold text-amber-400 mt-0.5">4</span>
+                        </div>
+                        <p id="breath-subtext" class="text-xs text-slate-400 mt-8 text-center px-4">
+                            Premi "Avvia Respiro" e segui l'espansione del cerchio senza forzare.
+                        </p>
+                    </div>
+
+                    <!-- Spiegazione Perché Funziona -->
+                    <div class="rounded-xl bg-slate-950/60 border border-sage-500/20 p-4">
+                        <button onclick="toggleExplanation('exp-breath')" class="w-full flex items-center justify-between text-left">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-sage-400">
+                                <i data-lucide="brain" class="w-4 h-4"></i>
+                                Perché funziona davvero? (La scienza dietro)
+                            </span>
+                            <i data-lucide="chevron-down" id="icon-exp-breath" class="w-4 h-4 text-slate-400 transition-transform rotate-180"></i>
+                        </button>
+                        <div id="exp-breath" class="mt-3 text-sm text-slate-300 leading-relaxed space-y-2 border-t border-slate-800/80 pt-3">
+                            <p>Quando la mente va in allarme, rilascia adrenalina e accorcia il respiro. Non puoi convincere il cervello a calmarsi solo con le parole mentre il corpo respira come se stesse scappando da un pericolo.</p>
+                            <p>Trattenere e rallentare il ritmo su tempi uguali (4 secondi) invia un segnale diretto al <strong>Nervo Vago</strong>, attivando il sistema nervoso parasimpatico: il battito cardiaco rallenta fisicamente e la corteccia prefrontale (la parte razionale) riprende il controllo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Pulizia Ho'oponopono Interattiva -->
+                <div id="step-2-card" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 md:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-amber-500/15 text-amber-400 font-display font-bold flex items-center justify-center select-none">2</span>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-white">Pulizia Ho'oponopono</h3>
+                                <p class="text-xs text-slate-400">Tocca le 4 frasi per scaricare il peso emotivo</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="hoopo-counter" class="text-xs text-amber-300 font-semibold select-none">Pulizie totali: 0</span>
+                            <button onclick="resetHoopo()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1" title="Azzera contatore">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                <span>Azzera</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-300 mb-4">
+                        Pensa al fastidio, alla paura o alla persona che ti agita. Poi tocca una dopo l'altra le quattro frasi, ripetendole mentalmente mentre premi:
+                    </p>
+
+                    <!-- 4 Pulsanti Grandi Ho'oponopono -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                        <button onclick="tapHoopo(this, 'Mi dispiace')" class="hoopo-btn group p-5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/50 text-left transition-all active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <span class="block font-display font-bold text-lg text-white group-hover:text-amber-300 transition-colors">Mi dispiace</span>
+                                <span class="text-xs text-slate-400">Riconosco che questo blocco è dentro di me</span>
+                            </div>
+                            <span class="hoopo-tap-count text-xs font-bold text-slate-500">0×</span>
+                        </button>
+
+                        <button onclick="tapHoopo(this, 'Perdonami')" class="hoopo-btn group p-5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/50 text-left transition-all active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <span class="block font-display font-bold text-lg text-white group-hover:text-amber-300 transition-colors">Perdonami</span>
+                                <span class="text-xs text-slate-400">Lascio andare il giudizio e la resistenza</span>
+                            </div>
+                            <span class="hoopo-tap-count text-xs font-bold text-slate-500">0×</span>
+                        </button>
+
+                        <button onclick="tapHoopo(this, 'Grazie')" class="hoopo-btn group p-5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sage-500/50 text-left transition-all active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <span class="block font-display font-bold text-lg text-white group-hover:text-sage-400 transition-colors">Grazie</span>
+                                <span class="text-xs text-slate-400">Accetto l'opportunità di pulire questa memoria</span>
+                            </div>
+                            <span class="hoopo-tap-count text-xs font-bold text-slate-500">0×</span>
+                        </button>
+
+                        <button onclick="tapHoopo(this, 'Ti amo')" class="hoopo-btn group p-5 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sage-500/50 text-left transition-all active:scale-[0.98] flex items-center justify-between">
+                            <div>
+                                <span class="block font-display font-bold text-lg text-white group-hover:text-sage-400 transition-colors">Ti amo</span>
+                                <span class="text-xs text-slate-400">Riporto l'energia al Punto Zero, pulito</span>
+                            </div>
+                            <span class="hoopo-tap-count text-xs font-bold text-slate-500">0×</span>
+                        </button>
+                    </div>
+
+                    <!-- Spiegazione Perché Funziona -->
+                    <div class="rounded-xl bg-slate-950/60 border border-amber-500/20 p-4">
+                        <button onclick="toggleExplanation('exp-hoopo')" class="w-full flex items-center justify-between text-left">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-amber-400">
+                                <i data-lucide="brain" class="w-4 h-4"></i>
+                                Perché funziona davvero? (Interruzione dei vecchi programmi)
+                            </span>
+                            <i data-lucide="chevron-down" id="icon-exp-hoopo" class="w-4 h-4 text-slate-400 transition-transform rotate-180"></i>
+                        </button>
+                        <div id="exp-hoopo" class="mt-3 text-sm text-slate-300 leading-relaxed space-y-2 border-t border-slate-800/80 pt-3">
+                            <p>La maggior parte delle nostre reazioni emotive non nasce dal presente, ma da vecchi "programmi" o memorie subconsce che si attivano in automatico (come un disco incantato). Lottare contro un pensiero negativo gli dà solo più benzina.</p>
+                            <p>Ripetere queste quattro frasi fa due cose concrete: <strong>toglie la colpa dall'esterno</strong> (riportando il potere dentro di te) e <strong>occupa la banda mentale</strong> con un mantra neutro e pacifico, impedendo al loop di rabbia o paura di autoalimentarsi fino a riportarti allo stato di <em>Punto Zero</em>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Azione Fisica di Ancoraggio -->
+                <div id="step-3-card" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 md:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full bg-sky-500/15 text-sky-400 font-display font-bold flex items-center justify-center select-none">3</span>
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-white">Azione Fisica di Ancoraggio</h3>
+                                <p class="text-xs text-slate-400">Sigilla il cambio di stato con un movimento reale</p>
+                            </div>
+                        </div>
+                        <button onclick="pickRandomAnchor()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Cambia Azione</span>
+                        </button>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gradient-to-r from-slate-950 to-slate-900 border border-sky-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="footprints" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Fai subito questo:</span>
+                                <p id="anchor-action-text" class="font-display font-bold text-base md:text-lg text-white mt-0.5">
+                                    Alzati in piedi, bevi un bicchiere pieno d'acqua fresca e cammina per 2 minuti guardando lontano fuori dalla finestra.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="completeAnchorAction()" class="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-semibold text-sm transition-all flex items-center justify-center gap-1.5">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Fatto!</span>
+                        </button>
+                    </div>
+
+                    <!-- Spiegazione Perché Funziona -->
+                    <div class="rounded-xl bg-slate-950/60 border border-sky-500/20 p-4">
+                        <button onclick="toggleExplanation('exp-anchor')" class="w-full flex items-center justify-between text-left">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-sky-400">
+                                <i data-lucide="brain" class="w-4 h-4"></i>
+                                Perché funziona davvero? (Il legame corpo-cervello)
+                            </span>
+                            <i data-lucide="chevron-down" id="icon-exp-anchor" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                        </button>
+                        <div id="exp-anchor" class="hidden mt-3 text-sm text-slate-300 leading-relaxed space-y-2 border-t border-slate-800/80 pt-3">
+                            <p>Ogni stato mentale è legato a una postura e a un ambiente preciso. Se resti seduto nello stesso punto a fissare lo schermo, il cervello mantiene attivo il contesto del problema.</p>
+                            <p>Alzarsi, bere acqua fredda (che stimola il riflesso di immersione e rinfresca il nervo vago) e allargare lo sguardo all'orizzonte interrompe fisicamente la visione a tunnel tipica dello stress.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SCHEDA 2: TRITATUTTO DELLE PAURE (Smonta e Brucia)
+             ===================================================================== -->
+        <section id="tab-tritatutto" class="tab-content hidden space-y-6">
+            
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-white">Il Tritatutto delle Paure</h2>
+                        <p class="text-xs text-slate-400">Butta fuori il veleno mentale, filtralo con la realtà e brucia il resto</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenitore Animabile per "Brucia" -->
+            <div id="shredder-box" class="rounded-2xl bg-slate-900/95 border border-slate-800 p-5 md:p-7 space-y-6 transition-all">
+                
+                <!-- Passo 1 -->
+                <div>
+                    <label for="fear-dump" class="flex items-center gap-2 font-display font-bold text-base text-white mb-2">
+                        <span class="w-6 h-6 rounded-md bg-orange-500/20 text-orange-400 text-xs flex items-center justify-center">1</span>
+                        Svuota la testa (senza filtri né punteggiatura perfetta)
+                    </label>
+                    <p class="text-xs text-slate-400 mb-3">Scrivi tutto quello che ti preoccupa, ti fa arrabbiare o ti blocca in questo momento.</p>
+                    <textarea id="fear-dump" rows="4" placeholder="Es: Ho paura che questa cosa non vada in porto, mi sento bloccato perché..." class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/40 p-4 text-sm md:text-base text-slate-100 placeholder-slate-600 outline-none transition-all resize-none"></textarea>
+                </div>
+
+                <!-- Passo 2: 3 Filtri di Realtà -->
+                <div class="space-y-4 pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center gap-2 font-display font-bold text-base text-white">
+                        <span class="w-6 h-6 rounded-md bg-amber-500/20 text-amber-400 text-xs flex items-center justify-center">2</span>
+                        Passalo nei 3 Filtri di Realtà
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4">
+                            <label class="block text-xs font-bold text-amber-400 uppercase tracking-wide mb-1.5">Filtro 1: Fatto o Film?</label>
+                            <p class="text-xs text-slate-400 mb-2.5">È un problema concreto che sta accadendo ora, o un film catastrofico sul futuro?</p>
+                            <input id="filter-1" type="text" placeholder="La verità nuda è che..." class="w-full rounded-lg bg-slate-900 border border-slate-800 focus:border-amber-500/50 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none">
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-4">
+                            <label class="block text-xs font-bold text-amber-400 uppercase tracking-wide mb-1.5">Filtro 2: Tra 1 Anno?</label>
+                            <p class="text-xs text-slate-400 mb-2.5">Tra esattamente 12 mesi, quanto conterà davvero questa faccenda nella tua vita?</p>
+                            <input id="filter-2" type="text" placeholder="Tra un anno..." class="w-full rounded-lg bg-slate-900 border border-slate-800 focus:border-amber-500/50 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none">
+                        </div>
+
+                        <div class="rounded-xl bg-slate-950/70 border border-sage-500/30 p-4">
+                            <label class="block text-xs font-bold text-sage-400 uppercase tracking-wide mb-1.5">Filtro 3: L'Unica Mossa</label>
+                            <p class="text-xs text-slate-400 mb-2.5">Qual è la singola azione pratica, anche piccola, che puoi fare entro oggi?</p>
+                            <input id="filter-3" type="text" placeholder="Entro oggi posso..." class="w-full rounded-lg bg-slate-900 border border-slate-800 focus:border-sage-500/50 px-3 py-2 text-sm text-white placeholder-slate-600 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Passo 3: Brucia e Lascia Andare -->
+                <div class="pt-3 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-800/80">
+                    <p class="text-xs text-slate-400 text-center sm:text-left">
+                        Quando premi il pulsante, lo sfogo viene distrutto dallo schermo e resta salvata solo la tua mossa pratica.
+                    </p>
+                    <button onclick="burnFear()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-display font-bold text-sm md:text-base shadow-lg shadow-orange-600/20 transition-all flex items-center justify-center gap-2 active:scale-95 shrink-0">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                        <span>BRUCIA E LASCIA ANDARE</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Azioni Pratiche Estratte (Post-Bruciatura) -->
+            <div id="extracted-actions-wrapper" class="hidden rounded-2xl bg-sage-900/20 border border-sage-500/30 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display font-bold text-base text-sage-400 flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                        Mosse Pratiche Estratte (Tutto il resto è cenere)
+                    </h3>
+                    <button onclick="clearExtractedActions()" class="text-xs text-slate-400 hover:text-slate-200 underline">Pulisci lista</button>
+                </div>
+                <ul id="extracted-actions-list" class="space-y-2"></ul>
+            </div>
+
+            <!-- Spiegazione Perché Funziona -->
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 md:p-6">
+                <h3 class="font-display font-bold text-base text-amber-400 flex items-center gap-2 mb-3">
+                    <i data-lucide="brain" class="w-5 h-5"></i>
+                    Come e perché funziona questo esercizio?
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-300 leading-relaxed">
+                    <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                        <strong class="text-white block mb-1">1. Esternalizzazione Cognitiva</strong>
+                        Finché una paura resta nella testa, gira in tondo ingigantendosi. Metterla nero su bianco la trasforma da un'emozione che "sei tu" a un oggetto esterno che puoi guardare.
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                        <strong class="text-white block mb-1">2. Disinnesco dell'Amigdala</strong>
+                        Rispondere a domande logiche ("Fatto o film?") costringe il sangue a spostarsi dall'amigdala (centro della paura) alla corteccia prefrontale (centro del ragionamento).
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                        <strong class="text-white block mb-1">3. Rito di Chiusura</strong>
+                        Il cervello ha bisogno di segnali visivi netti per archiviare un'emozione. Vedere il testo bruciare chiude il ciclo dello stress e lascia spazio solo all'azione concreta.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SCHEDA 3: LE PROVE PRATICHE (Esercizi Salvavita & Perché Funzionano)
+             ===================================================================== -->
+        <section id="tab-prove" class="tab-content hidden space-y-6">
+            
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-white">Le Prove Pratiche Salvavita</h2>
+                    <p class="text-sm text-slate-400 mt-1">Tocca qualsiasi scheda per aprire la <strong class="text-amber-400">guida interattiva con timer e checklist</strong>, oppure segnala subito come fatta.</p>
+                </div>
+                <div class="text-left sm:text-right shrink-0">
+                    <span class="block text-xs text-slate-400">Prove completate oggi</span>
+                    <span id="today-drills-count" class="font-display font-extrabold text-2xl text-sage-400">0</span>
+                </div>
+            </div>
+
+            <!-- Filtro Rapido Categoria -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="filterDrills('all', this)" class="drill-filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 transition-all">Tutti gli esercizi</button>
+                <button onclick="filterDrills('emergenza', this)" class="drill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">Subito / Emergenza</button>
+                <button onclick="filterDrills('mentale', this)" class="drill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">Pulizia Mentale</button>
+                <button onclick="filterDrills('azione', this)" class="drill-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 transition-all">Sblocco & Coraggio</button>
+            </div>
+
+            <!-- Griglia Schede Esercizi (Popolata via JS, interamente cliccabili) -->
+            <div id="drills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        </section>
+
+        <!-- =====================================================================
+             SCHEDA 4: ROTTA & 101 DESIDERI (La Tua Bussola)
+             ===================================================================== -->
+        <section id="tab-rotta" class="tab-content hidden space-y-6">
+            
+            <!-- Sezione 1: 3 Cose per cui sono Grato Oggi -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-850 border border-sage-500/30 p-5 md:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sage-500/20 border border-sage-500/40 text-sage-400 flex items-center justify-center">
+                            <i data-lucide="sun" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-white">3 Cose per cui sono Grato Oggi</h2>
+                            <p id="gratitude-date-label" class="text-xs text-sage-400 font-medium"></p>
+                        </div>
+                    </div>
+                    <button onclick="saveGratitude()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs md:text-sm font-semibold transition-all flex items-center gap-1.5 shadow-lg shadow-sage-600/20">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Salva Gratitudine</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-xs font-bold text-sage-400">1.</span>
+                        <input id="grat-1" type="text" placeholder="Oggi sono grato per..." class="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-sage-500/60 pl-8 pr-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none">
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-xs font-bold text-sage-400">2.</span>
+                        <input id="grat-2" type="text" placeholder="Una cosa semplice che funziona..." class="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-sage-500/60 pl-8 pr-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none">
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-3 text-xs font-bold text-sage-400">3.</span>
+                        <input id="grat-3" type="text" placeholder="Un passo avanti che ho fatto..." class="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-sage-500/60 pl-8 pr-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none">
+                    </div>
+                </div>
+
+                <!-- Spiegazione RAS -->
+                <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 text-xs md:text-sm text-slate-300 leading-relaxed">
+                    <strong class="text-amber-400">Perché funziona (Sistema Reticolare Attivante):</strong> Nel cervello esiste un filtro chiamato <em>RAS</em> che decide cosa farti notare tra milioni di stimoli. Se cerchi problemi, il RAS te li mostra ovunque. Scrivere 3 cose concrete per cui sei grato e formulare i desideri al presente <strong>riprogramma quel filtro</strong> per farti notare opportunità, risorse e soluzioni che prima ignoravi.
+                </div>
+            </div>
+
+            <!-- Sezione 2: I 101 Desideri -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 md:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+                            La Lista dei 101 Desideri
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Scrivili sempre in positivo, al presente o come già realizzati, senza "non" o "vorrei".</p>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span id="wishes-counter-text" class="font-display font-bold text-sm text-amber-400">0 / 101 Desideri</span>
+                        <span id="wishes-completed-text" class="block text-xs text-sage-400">0 realizzati</span>
+                    </div>
+                </div>
+
+                <!-- Barra di Avanzamento verso 101 -->
+                <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
+                    <div id="wishes-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-sage-400 transition-all duration-500" style="width: 5%"></div>
+                </div>
+
+                <!-- Form Aggiungi Nuovo Desiderio -->
+                <form onsubmit="addWish(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <input id="new-wish-input" type="text" required placeholder="Scrivi un desiderio chiaro e positivo (es. Vivo con serenità e abbondanza ogni giorno)..." class="flex-1 rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500/60 px-4 py-3 text-sm text-white placeholder-slate-600 outline-none">
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm transition-all flex items-center justify-center gap-1.5 shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Aggiungi</span>
+                    </button>
+                </form>
+
+                <!-- Filtro Desideri -->
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex gap-2">
+                        <button onclick="setWishFilter('all')" id="wish-filter-all" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-800 text-white">Tutti</button>
+                        <button onclick="setWishFilter('active')" id="wish-filter-active" class="text-xs font-semibold px-3 py-1 rounded-lg text-slate-400 hover:text-white">In corso</button>
+                        <button onclick="setWishFilter('done')" id="wish-filter-done" class="text-xs font-semibold px-3 py-1 rounded-lg text-slate-400 hover:text-white">Realizzati</button>
+                    </div>
+                    <span class="text-[11px] text-slate-500">Clicca sul testo per modificarlo</span>
+                </div>
+
+                <!-- Lista Desideri -->
+                <div id="wishes-list" class="space-y-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
+            </div>
+
+        </section>
+
+        <!-- =====================================================================
+             SCHEDA 5: LA STORIA (Perché esiste Zero Rumore — Leo Fin)
+             ===================================================================== -->
+        <section id="tab-storia" class="tab-content hidden space-y-6">
+            
+            <!-- Manifesto dell'Autore -->
+            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-850 to-slate-900 border border-amber-500/30 p-6 md:p-8 shadow-xl space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="book-open-heart" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-amber-400">Dal vissuto reale alla pratica</p>
+                            <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Perché esiste Zero Rumore</h2>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium text-slate-400">Ideata e testata sul campo da <strong class="text-slate-200">Leo Fin</strong></span>
+                </div>
+
+                <div class="space-y-4 text-sm md:text-base text-slate-200 leading-relaxed">
+                    <p>
+                        Questa app non è nata in un ufficio né dentro un libro di teoria accademica. È nata nei momenti in cui la mente decide di fare scherzi pesanti, quando i pensieri iniziano a girare a vuoto come un disco incantato e tutto sembra più grande di te.
+                    </p>
+                    <p>
+                        Chi ci è passato lo sa bene: <strong>nel momento esatto in cui stai male, non hai la lucidità per metterti a cercare cosa fare</strong>. Non hai voglia di leggere capitoli infiniti o di sentirti dire "stai tranquillo". Hai bisogno di un appiglio immediato, concreto, fisico e mentale, che ti prenda per mano e ti riporti al sicuro in due minuti.
+                    </p>
+                    <p>
+                        Ogni singolo strumento che trovi qui dentro — dalla respirazione quadrata all'Ho'oponopono per tornare al <em>Punto Zero</em>, dal tritatutto per bruciare le paure fino ai 101 desideri — è stato usato, provato e riprovato sulla mia pelle per uscire dalle tempeste mentali e riprendere in mano il timone.
+                    </p>
+                    <div class="p-4 md:p-5 rounded-2xl bg-slate-950/80 border-l-4 border-amber-500 text-slate-200">
+                        <p class="font-display font-semibold text-base md:text-lg text-white mb-1">
+                            "Se ha aiutato me a spegnere il rumore e a rialzarmi, può aiutare anche te."
+                        </p>
+                        <p class="text-xs md:text-sm text-slate-400">
+                            Usala senza giudizio ogni volta che serve. E se conosci qualcuno che in questo momento sta attraversando un periodo storto, passagliela: a volte basta ricordare a una persona che non è sola nella propria testa.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-col sm:flex-row items-center gap-3">
+                    <button onclick="shareApp()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Condividi Zero Rumore con chi ne ha bisogno</span>
+                    </button>
+                    <button onclick="switchTab('pronto-soccorso')" class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="heart-pulse" class="w-4 h-4 text-sage-400"></i>
+                        <span>Torna agli Strumenti</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Tessere Pilastri Cliccabili -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="switchTab('prove')" class="group text-left rounded-2xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-amber-500/50 p-5 transition-all active:scale-[0.98] flex flex-col justify-between gap-4 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                            <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 group-hover:translate-x-1 transition-transform">
+                            Apri Prove <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white group-hover:text-amber-300 transition-colors">Nessuna teoria da manuale</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Solo esercizi pratici testati nei momenti veri di difficoltà. Tocca qui per aprire le Prove Pratiche guidate.
+                        </p>
+                    </div>
+                </button>
+
+                <button onclick="switchTab('tritatutto')" class="group text-left rounded-2xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-sage-500/50 p-5 transition-all active:scale-[0.98] flex flex-col justify-between gap-4 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-sage-500/15 text-sage-400 flex items-center justify-center">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-sage-400 group-hover:translate-x-1 transition-transform">
+                            Svuota la testa <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white group-hover:text-sage-300 transition-colors">100% Privata sul tuo telefono</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Nessun server, nessuna registrazione. Scrivi e brucia le tue paure nel Tritatutto in totale sicurezza.
+                        </p>
+                    </div>
+                </button>
+
+                <button onclick="switchTab('pronto-soccorso'); startEmergencyFlow();" class="group text-left rounded-2xl bg-slate-900 hover:bg-slate-850 border border-slate-800 hover:border-sky-500/50 p-5 transition-all active:scale-[0.98] flex flex-col justify-between gap-4 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <span class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
+                            Calma Subito <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </span>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-white group-hover:text-sky-300 transition-colors">Fatta per la tempesta</h3>
+                        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                            Quando l'ansia sale non devi ragionare: tocca qui per avviare subito il respiro guidato 4-4-4-4.
+                        </p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Guida Salva sul Telefono (Come un'App vera) -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sage-500/15 border border-sage-500/30 text-sage-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg text-white">Tienila sempre in tasca sul tuo telefono</h3>
+                        <p class="text-xs text-slate-400">Puoi salvarla sulla schermata Home e usarla a tutto schermo come un'app vera</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                        <span class="block font-display font-bold text-sm text-white">Su iPhone (Safari)</span>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Tocca l'icona <strong>Condividi</strong> (il quadrato con la freccia verso l'alto in basso) e scegli <strong>"Aggiungi alla schermata Home"</strong>.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                        <span class="block font-display font-bold text-sm text-white">Su Android (Chrome)</span>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Tocca i <strong>tre puntini</strong> in alto a destra nel browser e seleziona <strong>"Aggiungi a schermata Home"</strong> o <strong>"Installa app"</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Footer Rapido con Link Reali -->
+        <footer class="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>Zero Rumore — Ideata sul campo da <span class="text-slate-200 font-semibold">Leo Fin</span></p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="switchTab('pronto-soccorso')" class="hover:text-amber-400 transition-colors font-medium">Pronto Soccorso</button>
+                <span class="text-slate-700">•</span>
+                <button onclick="switchTab('tritatutto')" class="hover:text-amber-400 transition-colors font-medium">Tritatutto</button>
+                <span class="text-slate-700">•</span>
+                <button onclick="switchTab('prove')" class="hover:text-amber-400 transition-colors font-medium">Prove Pratiche</button>
+                <span class="text-slate-700">•</span>
+                <button onclick="switchTab('rotta')" class="hover:text-amber-400 transition-colors font-medium">101 Desideri</button>
+                <span class="text-slate-700">•</span>
+                <button onclick="switchTab('storia')" class="hover:text-amber-400 transition-colors font-medium">La Storia</button>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- Modale / Pannello Guidato per Esercizi Salvavita -->
+    <div id="drill-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 md:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div id="modal-drill-icon" class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Guida Interattiva Passo-Passo</span>
+                        <h3 id="modal-drill-title" class="font-display font-bold text-lg md:text-xl text-white">Titolo Esercizio</h3>
+                    </div>
+                </div>
+                <button onclick="closeDrillModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors" title="Chiudi">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Timer Dedicato dell'Esercizio -->
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 flex items-center justify-between gap-4">
+                <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Timer Esercizio</span>
+                    <span id="modal-timer-display" class="font-display font-extrabold text-2xl text-amber-400">02:00</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="modal-timer-toggle" onclick="toggleModalTimer()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white text-xs font-bold transition-all flex items-center gap-1.5">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>Avvia Timer</span>
+                    </button>
+                    <button onclick="resetModalTimer()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all" title="Ripristina timer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Checklist Interattiva Passaggi -->
+            <div class="space-y-2.5">
+                <span class="block text-xs font-bold uppercase tracking-wider text-sage-400">Spunta ogni passaggio man mano che lo fai:</span>
+                <div id="modal-drill-steps" class="space-y-2"></div>
+            </div>
+
+            <!-- Perché Funziona -->
+            <div class="rounded-xl bg-amber-500/5 border border-amber-500/20 p-3.5">
+                <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">
+                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> Perché funziona davvero:
+                </span>
+                <p id="modal-drill-why" class="text-xs md:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+
+            <!-- Azione Finale -->
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button id="modal-complete-btn" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Ho completato l'esercizio!</span>
+                </button>
+                <button onclick="closeDrillModal()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-all">
+                    Chiudi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-lg border-t border-slate-800 px-1.5 py-1.5">
+        <div class="grid grid-cols-5 gap-1">
+            <button onclick="switchTab('pronto-soccorso')" id="nav-mob-pronto-soccorso" class="mob-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-amber-400 bg-amber-500/10">
+                <i data-lucide="heart-pulse" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Soccorso</span>
+            </button>
+            <button onclick="switchTab('tritatutto')" id="nav-mob-tritatutto" class="mob-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+                <i data-lucide="flame" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Tritatutto</span>
+            </button>
+            <button onclick="switchTab('prove')" id="nav-mob-prove" class="mob-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+                <i data-lucide="dumbbell" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Le Prove</span>
+            </button>
+            <button onclick="switchTab('rotta')" id="nav-mob-rotta" class="mob-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+                <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">Desideri</span>
+            </button>
+            <button onclick="switchTab('storia')" id="nav-mob-storia" class="mob-tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+                <i data-lucide="book-open-heart" class="w-5 h-5 mb-0.5"></i>
+                <span class="text-[10px] font-semibold">La Storia</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- JavaScript Applicativo -->
+    <script>
+        // =========================================================================
+        // 1. DATI E CONTENUTI (Frasi di Calma, Ancoraggi, Esercizi Salvavita)
+        // =========================================================================
+        const STORAGE_KEYS = {
+            HOOPO_TOTAL: 'zr_hoopo_total_v1',
+            EXTRACTED_ACTIONS: 'zr_extracted_actions_v1',
+            DRILLS_LOG: 'zr_drills_log_v1',
+            GRATITUDE: 'zr_gratitude_v1',
+            WISHES: 'zr_wishes_v1'
+        };
+
+        const CALM_QUOTES = [
+            '"Tu non sei i tuoi pensieri: sei il cielo sereno che li osserva passare senza farsi travolgere."',
+            '"Non devi risolvere tutta la vita oggi. Ti basta fare un respiro lento e gestire solo questo minuto."',
+            '"La paura fa molto rumore, ma non ha potere se smetti di darle corda."',
+            '"Torna al Punto Zero: lascia andare quello che non controlli e riprendi il timone di ciò che dipende da te."',
+            '"Anche la tempesta più forte si esaurisce. Resta saldo nel corpo e respira."'
+        ];
+
+        const ANCHOR_ACTIONS = [
+            "Alzati in piedi, bevi un bicchiere pieno d'acqua fresca e cammina per 2 minuti guardando lontano fuori dalla finestra.",
+            "Sciacqua viso e polsi con acqua fredda per 20 secondi, poi fai 5 rotazioni lente delle spalle all'indietro.",
+            "Appoggia entrambi i piedi ben piantati a terra, raddrizza la schiena e nomina ad alta voce 3 oggetti reali nella stanza.",
+            "Fai 10 piegamenti lenti o stirati verso il soffitto per 30 secondi per scaricare l'adrenalina accumulata nei muscoli."
+        ];
+
+        const DRILLS_DATA = [
+            {
+                id: 'drill-5-senses',
+                category: 'emergenza',
+                icon: 'eye',
+                title: 'La Regola dei 5 Sensi (Ancoraggio)',
+                duration: '2 min',
+                seconds: 120,
+                whatToDo: [
+                    'Guardati intorno e nomina 5 cose reali che puoi vedere adesso.',
+                    'Tocca 4 superfici diverse intorno a te (il tavolo, i vestiti, il muro) sentendone la consistenza.',
+                    'Ascolta con attenzione 3 suoni distinti nell\'ambiente.',
+                    'Individua 2 odori nell\'aria e 1 sapore in bocca.'
+                ],
+                whyItWorks: 'L\'ansia vive sempre nel futuro immaginario. Costringere il cervello a elaborare dati sensoriali reali del presente spegne istantaneamente il circuito del rimuginio.'
+            },
+            {
+                id: 'drill-zero-point',
+                category: 'mentale',
+                icon: 'sparkles',
+                title: 'Ritorno al Punto Zero (Ho\'oponopono)',
+                duration: '3 min',
+                seconds: 180,
+                whatToDo: [
+                    'Individua l\'emozione pesante o il giudizio che stai trattenendo.',
+                    'Assumi il 100% della responsabilità della tua pace interiore, senza cercare colpe fuori.',
+                    'Ripeti lentamente per 10 volte: "Mi dispiace, Perdonami, Grazie, Ti amo".',
+                    'Fai un respiro profondo e visualizza la lavagna mentale tornare pulita.'
+                ],
+                whyItWorks: 'Interrompe i vecchi programmi subconsci ripetitivi e disinnesca il bisogno dell\'ego di avere ragione, riportando la mente in uno stato neutro e lucido.'
+            },
+            {
+                id: 'drill-fear-inversion',
+                category: 'mentale',
+                icon: 'flip-horizontal',
+                title: 'Inversione della Paura (E se invece...)',
+                duration: '3 min',
+                seconds: 180,
+                whatToDo: [
+                    'Ascolta la frase catastrofica della mente (es. "E se va tutto storto?").',
+                    'Ribaltala letteralmente nel suo opposto positivo ("E se invece andasse meglio del previsto?").',
+                    'Elenca 2 prove reali del passato in cui te la sei cavata anche quando sembrava dura.',
+                    'Scegli una piccola azione pratica per favorire lo scenario positivo.'
+                ],
+                whyItWorks: 'Il cervello non distingue bene tra un pericolo immaginato e uno reale. Ribaltare la domanda rompe il bias negativo e riattiva la ricerca di soluzioni.'
+            },
+            {
+                id: 'drill-room-change',
+                category: 'emergenza',
+                icon: 'door-open',
+                title: 'Cambio di Stanza & Postura',
+                duration: '2 min',
+                seconds: 120,
+                whatToDo: [
+                    'Alzati immediatamente dal punto in cui stai rimuginando.',
+                    'Cambia stanza o esci sul balcone per almeno 2 minuti.',
+                    'Apri il petto, abbassa le spalle e guarda verso l\'orizzonte lontano.',
+                    'Bevi un bicchiere d\'acqua lentamente prima di decidere cosa fare.'
+                ],
+                whyItWorks: 'Gli stati emotivi sono ancorati all\'ambiente fisico e alla postura chiusa. Cambiare spazio e allargare la visione periferica segnala al sistema nervoso che non sei in trappola.'
+            },
+            {
+                id: 'drill-worst-case',
+                category: 'azione',
+                icon: 'shield-check',
+                title: 'Lo Scenario Peggiore Gestibile',
+                duration: '4 min',
+                seconds: 240,
+                whatToDo: [
+                    'Chiediti con freddezza: "Qual è la cosa peggiore che può succedere davvero?".',
+                    'Scrivi come reagiresti concretamente se accadesse proprio quello.',
+                    'Accetta mentalmente quel piano B per togliere potere all\'incertezza.',
+                    'Torna al presente e fai il primo passo utile adesso.'
+                ],
+                whyItWorks: 'La mente teme soprattutto l\'ignoto. Quando dai un nome al peggio e prepari un piano d\'azione, l\'incertezza sparisce e la paura si sgonfia.'
+            },
+            {
+                id: 'drill-micro-action',
+                category: 'azione',
+                icon: 'zap',
+                title: 'La Regola dei 5 Minuti di Sblocco',
+                duration: '5 min',
+                seconds: 300,
+                whatToDo: [
+                    'Scegli una cosa che stai rimandando e che ti pesa sulla coscienza.',
+                    'Prometti a te stesso di lavorarci per soli 5 minuti cronometrati.',
+                    'Avvia il timer qui sopra e muovi le mani senza pretendere la perfezione.',
+                    'Allo scadere decidi liberamente se continuare o fermarti.'
+                ],
+                whyItWorks: 'L\'inerzia mentale si alimenta dell\'idea di dover finire tutto subito. L\'azione fisica immediata produce dopamina e spezza la paralisi.'
+            }
+        ];
+
+        const DEFAULT_WISHES = [
+            { id: 'w-1', text: 'Vivo ogni giornata con mente lucida, calma e padronanza interiore.', done: false },
+            { id: 'w-2', text: 'Attraggo e costruisco progetti che portano valore reale e libertà.', done: false },
+            { id: 'w-3', text: 'Il mio corpo è forte, energico e in piena salute.', done: false }
+        ];
+
+        let state = {
+            activeTab: 'pronto-soccorso',
+            hoopoTotal: parseInt(localStorage.getItem(STORAGE_KEYS.HOOPO_TOTAL) || '0', 10),
+            hoopoLocal: { 'Mi dispiace': 0, 'Perdonami': 0, 'Grazie': 0, 'Ti amo': 0 },
+            extractedActions: JSON.parse(localStorage.getItem(STORAGE_KEYS.EXTRACTED_ACTIONS) || '[]'),
+            drillsLog: JSON.parse(localStorage.getItem(STORAGE_KEYS.DRILLS_LOG) || '{}'),
+            drillFilter: 'all',
+            wishes: JSON.parse(localStorage.getItem(STORAGE_KEYS.WISHES) || 'null') || DEFAULT_WISHES,
+            wishFilter: 'all'
+        };
+
+        let isBreathing = false;
+        let breathInterval = null;
+        let breathPhase = 0;
+        let breathSeconds = 4;
+        let breathCycles = 0;
+
+        // =========================================================================
+        // 2. INIZIALIZZAZIONE E NAVIGAZIONE
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHoopoUI();
+            renderExtractedActions();
+            renderDrills();
+            updateTodayDrillsCount();
+            loadTodayGratitude();
+            renderWishes();
+            lucide.createIcons();
+        });
+
+        function getTodayKey() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function saveWishesState() {
+            localStorage.setItem(STORAGE_KEYS.WISHES, JSON.stringify(state.wishes));
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const activeSection = document.getElementById(`tab-${tabId}`);
+            if (activeSection) activeSection.classList.remove('hidden');
+
+            // Desktop tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-400');
+            });
+            const deskBtn = document.getElementById(`nav-desk-${tabId}`);
+            if (deskBtn) {
+                deskBtn.classList.add('tab-active');
+                deskBtn.classList.remove('text-slate-400');
+            }
+
+            // Mobile tabs
+            document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+                btn.classList.remove('text-amber-400', 'bg-amber-500/10');
+                btn.classList.add('text-slate-400');
+            });
+            const mobBtn = document.getElementById(`nav-mob-${tabId}`);
+            if (mobBtn) {
+                mobBtn.classList.add('text-amber-400', 'bg-amber-500/10');
+                mobBtn.classList.remove('text-slate-400');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleExplanation(id) {
+            const box = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            if (!box) return;
+            box.classList.toggle('hidden');
+            if (icon) icon.classList.toggle('rotate-180');
+        }
+
+        function showToast(message, type = 'default') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const borderClass = type === 'amber'
+                ? 'border-amber-500/50 text-amber-200'
+                : type === 'success'
+                    ? 'border-sage-500/50 text-sage-200'
+                    : 'border-slate-700 text-slate-200';
+
+            toast.className = `pointer-events-auto rounded-xl bg-slate-900/95 backdrop-blur-md border ${borderClass} px-4 py-3 text-xs md:text-sm font-medium shadow-xl transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 5. LOGICA PRONTO SOCCORSO (Triage, Respiro, Ho'oponopono, Ancoraggio)
+        // =========================================================================
+        let currentQuoteIdx = 0;
+
+        function nextCalmQuote() {
+            const quoteEl = document.getElementById('calm-quote-text');
+            if (!quoteEl) return;
+            currentQuoteIdx = (currentQuoteIdx + 1) % CALM_QUOTES.length;
+            quoteEl.textContent = CALM_QUOTES[currentQuoteIdx];
+        }
+
+        function handleTriage(mood) {
+            if (mood === 'anxiety') {
+                startEmergencyFlow();
+            } else if (mood === 'overthinking') {
+                switchTab('tritatutto');
+                setTimeout(() => {
+                    const dump = document.getElementById('fear-dump');
+                    if (dump) dump.focus();
+                }, 250);
+                showToast('Butta tutto qui dentro senza filtri: ti aiuterà a svuotare la testa.', 'amber');
+            } else if (mood === 'stuck') {
+                switchTab('prove');
+                showToast('Scegli una prova pratica da 2 minuti per sbloccare subito lo stato.', 'success');
+            }
+        }
+
+        async function shareApp() {
+            const shareText = "Quando la testa fa scherzi e hai bisogno di calmarti subito, prova Zero Rumore: respirazione guidata, pulizia delle paure ed esercizi salvavita testati sul campo.";
+            const shareUrl = window.location.href.startsWith('http') ? window.location.href : '';
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Zero Rumore — Pulizia Mentale & Pronto Soccorso',
+                        text: shareText,
+                        ...(shareUrl ? { url: shareUrl } : {})
+                    });
+                    showToast('Grazie per aver condiviso questo strumento di aiuto!', 'success');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Fallback copia negli appunti compatibile con iFrame
+            const fullMessage = shareUrl ? `${shareText}\n${shareUrl}` : shareText;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = fullMessage;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Messaggio di incoraggiamento copiato! Incollalo su WhatsApp o dove vuoi.', 'amber');
+            } catch (e) {
+                showToast('Copia il link dal browser per condividerlo con chi ne ha bisogno.', 'amber');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function startEmergencyFlow() {
+            const step1 = document.getElementById('step-1-card');
+            if (step1) {
+                step1.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (!isBreathing) {
+                toggleBreathing();
+            }
+            showToast('Protocollo avviato. Segui il cerchio e respira.', 'amber');
+        }
+
+        function toggleBreathing() {
+            const btn = document.getElementById('breath-toggle-btn');
+            const circle = document.getElementById('breath-circle');
+            const instr = document.getElementById('breath-instruction');
+            const timerEl = document.getElementById('breath-timer');
+            const subtext = document.getElementById('breath-subtext');
+
+            if (isBreathing) {
+                clearInterval(breathInterval);
+                isBreathing = false;
+                circle.className = 'breath-circle w-32 h-32 rounded-full border-2 border-slate-600 bg-slate-800/40 flex flex-col items-center justify-center text-center p-2';
+                instr.textContent = 'In Pausa';
+                timerEl.textContent = '4';
+                subtext.textContent = 'Premi "Avvia Respiro" quando vuoi riprendere.';
+                btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Avvia Respiro</span>';
+                btn.classList.replace('bg-amber-600', 'bg-sage-600');
+                lucide.createIcons();
+                return;
+            }
+
+            isBreathing = true;
+            breathPhase = 0;
+            breathSeconds = 4;
+            btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>Ferma</span>';
+            btn.classList.replace('bg-sage-600', 'bg-amber-600');
+            lucide.createIcons();
+
+            applyBreathPhaseUI();
+
+            breathInterval = setInterval(() => {
+                breathSeconds--;
+                if (breathSeconds <= 0) {
+                    breathPhase = (breathPhase + 1) % 4;
+                    breathSeconds = 4;
+                    if (breathPhase === 0) {
+                        breathCycles++;
+                        document.getElementById('breath-cycles-badge').textContent = `Cicli completati: ${breathCycles}`;
+                    }
+                    applyBreathPhaseUI();
+                } else {
+                    timerEl.textContent = breathSeconds;
+                }
+            }, 1000);
+        }
+
+        function applyBreathPhaseUI() {
+            const circle = document.getElementById('breath-circle');
+            const instr = document.getElementById('breath-instruction');
+            const timerEl = document.getElementById('breath-timer');
+            const subtext = document.getElementById('breath-subtext');
+
+            circle.className = 'breath-circle w-32 h-32 rounded-full border-2 flex flex-col items-center justify-center text-center p-2';
+            timerEl.textContent = breathSeconds;
+
+            if (breathPhase === 0) {
+                circle.classList.add('breath-inhale');
+                instr.textContent = 'INSPIRA';
+                subtext.textContent = 'Prendi aria lentamente dal naso riempiendo la pancia...';
+            } else if (breathPhase === 1) {
+                circle.classList.add('breath-hold-in');
+                instr.textContent = 'TRATTIENI';
+                subtext.textContent = 'Mantieni i polmoni pieni senza irrigidire le spalle...';
+            } else if (breathPhase === 2) {
+                circle.classList.add('breath-exhale');
+                instr.textContent = 'ESPIRA';
+                subtext.textContent = 'Lascia uscire tutta l\'aria lentamente dalla bocca...';
+            } else {
+                circle.classList.add('breath-hold-out');
+                instr.textContent = 'PAUSA';
+                subtext.textContent = 'Resta un attimo nel vuoto calmo prima del prossimo respiro...';
+            }
+        }
+
+        function tapHoopo(btnElement, phrase) {
+            state.hoopoLocal[phrase] = (state.hoopoLocal[phrase] || 0) + 1;
+            state.hoopoTotal++;
+            localStorage.setItem(STORAGE_KEYS.HOOPO_TOTAL, state.hoopoTotal.toString());
+
+            const badge = btnElement.querySelector('.hoopo-tap-count');
+            if (badge) {
+                badge.textContent = `${state.hoopoLocal[phrase]}×`;
+                badge.classList.remove('text-slate-500');
+                badge.classList.add('text-amber-400');
+            }
+
+            updateHoopoUI();
+        }
+
+        function updateHoopoUI() {
+            const counter = document.getElementById('hoopo-counter');
+            if (counter) counter.textContent = `Pulizie totali: ${state.hoopoTotal}`;
+        }
+
+        function resetHoopo() {
+            state.hoopoLocal = { 'Mi dispiace': 0, 'Perdonami': 0, 'Grazie': 0, 'Ti amo': 0 };
+            document.querySelectorAll('.hoopo-tap-count').forEach(b => {
+                b.textContent = '0×';
+                b.classList.add('text-slate-500');
+                b.classList.remove('text-amber-400');
+            });
+            showToast('Contatore sessione azzerato.');
+        }
+
+        function pickRandomAnchor() {
+            const el = document.getElementById('anchor-action-text');
+            const current = el.textContent.trim();
+            const candidates = ANCHOR_ACTIONS.filter(a => a !== current);
+            const next = candidates[Math.floor(Math.random() * candidates.length)];
+            el.textContent = next;
+        }
+
+        function completeAnchorAction() {
+            showToast('Ottimo lavoro! Hai interrotto lo schema mentale con un\'azione fisica.', 'success');
+        }
+
+        // =========================================================================
+        // 7. LOGICA PROVE PRATICHE (Esercizi Salvavita + Pannello Guidato)
+        // =========================================================================
+        let activeModalDrillId = null;
+        let modalTimerSeconds = 120;
+        let modalTimerInitial = 120;
+        let modalTimerInterval = null;
+        let isModalTimerRunning = false;
+
+        function filterDrills(cat, btnEl) {
+            state.drillFilter = cat;
+            document.querySelectorAll('.drill-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950');
+                btn.classList.add('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+                btnEl.classList.add('bg-amber-500', 'text-slate-950');
+            }
+            renderDrills();
+        }
+
+        function renderDrills() {
+            const grid = document.getElementById('drills-grid');
+            const today = getTodayKey();
+            const filtered = state.drillFilter === 'all' 
+                ? DRILLS_DATA 
+                : DRILLS_DATA.filter(d => d.category === state.drillFilter);
+
+            grid.innerHTML = filtered.map(drill => {
+                const log = state.drillsLog[drill.id] || { count: 0, lastDate: '' };
+                const doneToday = log.lastDate === today;
+
+                return `
+                    <article onclick="openDrillModal('${drill.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')openDrillModal('${drill.id}')" class="cursor-pointer group rounded-2xl bg-slate-900/95 hover:bg-slate-850 border ${doneToday ? 'border-sage-500/45' : 'border-slate-800 hover:border-amber-500/50'} p-5 flex flex-col justify-between gap-4 transition-all active:scale-[0.99] shadow-lg">
+                        <div class="space-y-4">
+                            <!-- Header Card -->
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="${drill.icon}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display font-bold text-base md:text-lg text-white group-hover:text-amber-300 transition-colors leading-snug">${drill.title}</h3>
+                                        <p class="text-xs text-slate-400 mt-1 flex items-center gap-2">
+                                            <span class="inline-flex items-center gap-1 text-amber-400/90 font-medium">
+                                                <i data-lucide="clock" class="w-3 h-3"></i> ${drill.duration}
+                                            </span>
+                                            <span>•</span>
+                                            <span>Fatta ${log.count} ${log.count === 1 ? 'volta' : 'volte'}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-semibold text-amber-400 flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                                    Pratica <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+
+                            <!-- Cosa Fare -->
+                            <div class="rounded-xl bg-slate-950/80 border border-slate-800/80 p-3.5">
+                                <span class="block text-xs font-bold uppercase tracking-wider text-sage-400 mb-2">Cosa fare passo-passo:</span>
+                                <ol class="list-decimal list-inside space-y-1.5 text-sm text-slate-200 leading-relaxed">
+                                    ${drill.whatToDo.map(step => `<li>${step}</li>`).join('')}
+                                </ol>
+                            </div>
+
+                            <!-- Perché Funziona -->
+                            <div class="rounded-xl bg-amber-500/5 border border-amber-500/20 p-3.5">
+                                <span class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">
+                                    <i data-lucide="brain" class="w-3.5 h-3.5"></i> Perché funziona:
+                                </span>
+                                <p class="text-xs md:text-sm text-slate-300 leading-relaxed">
+                                    ${drill.whyItWorks}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Pulsante Completamento -->
+                        <div class="flex gap-2">
+                            <button type="button" onclick="event.stopPropagation(); openDrillModal('${drill.id}')" class="flex-1 py-3 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-display font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span>Avvia Guida</span>
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); markDrillDone('${drill.id}')" class="flex-1 py-3 px-3 rounded-xl font-display font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-1.5 ${doneToday ? 'bg-sage-600/30 border border-sage-500/50 text-sage-300' : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'}">
+                                <i data-lucide="${doneToday ? 'check-circle-2' : 'check'}" class="w-4 h-4"></i>
+                                <span>${doneToday ? 'Fatta oggi' : 'Segna fatta'}</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openDrillModal(drillId) {
+            const drill = DRILLS_DATA.find(d => d.id === drillId);
+            if (!drill) return;
+
+            activeModalDrillId = drill.id;
+            modalTimerInitial = drill.seconds || 120;
+            modalTimerSeconds = modalTimerInitial;
+            stopModalTimer();
+            updateModalTimerDisplay();
+
+            document.getElementById('modal-drill-title').textContent = drill.title;
+            document.getElementById('modal-drill-why').textContent = drill.whyItWorks;
+            document.getElementById('modal-drill-icon').innerHTML = `<i data-lucide="${drill.icon}" class="w-5 h-5"></i>`;
+
+            const stepsEl = document.getElementById('modal-drill-steps');
+            stepsEl.innerHTML = drill.whatToDo.map((step, idx) => `
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-sage-500/40 cursor-pointer transition-all select-none">
+                    <input type="checkbox" class="mt-0.5 w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                    <span class="text-sm text-slate-200 leading-relaxed"><strong class="text-amber-400 mr-1">${idx + 1}.</strong> ${step}</span>
+                </label>
+            `).join('');
+
+            const completeBtn = document.getElementById('modal-complete-btn');
+            completeBtn.onclick = () => {
+                markDrillDone(drill.id);
+                closeDrillModal();
+            };
+
+            document.getElementById('drill-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeDrillModal() {
+            stopModalTimer();
+            document.getElementById('drill-modal').classList.add('hidden');
+            activeModalDrillId = null;
+        }
+
+        function updateModalTimerDisplay() {
+            const mins = String(Math.floor(modalTimerSeconds / 60)).padStart(2, '0');
+            const secs = String(modalTimerSeconds % 60).padStart(2, '0');
+            const display = document.getElementById('modal-timer-display');
+            if (display) display.textContent = `${mins}:${secs}`;
+        }
+
+        function toggleModalTimer() {
+            const btn = document.getElementById('modal-timer-toggle');
+            if (isModalTimerRunning) {
+                stopModalTimer();
+                return;
+            }
+
+            if (modalTimerSeconds <= 0) {
+                modalTimerSeconds = modalTimerInitial;
+            }
+
+            isModalTimerRunning = true;
+            btn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Pausa</span>';
+            btn.classList.replace('bg-sage-600', 'bg-amber-600');
+            lucide.createIcons();
+
+            modalTimerInterval = setInterval(() => {
+                modalTimerSeconds--;
+                updateModalTimerDisplay();
+                if (modalTimerSeconds <= 0) {
+                    stopModalTimer();
+                    showToast('Tempo completato! Ottimo lavoro su te stesso.', 'success');
+                }
+            }, 1000);
+        }
+
+        function stopModalTimer() {
+            clearInterval(modalTimerInterval);
+            isModalTimerRunning = false;
+            const btn = document.getElementById('modal-timer-toggle');
+            if (btn) {
+                btn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Avvia Timer</span>';
+                btn.classList.remove('bg-amber-600');
+                btn.classList.add('bg-sage-600');
+                lucide.createIcons();
+            }
+        }
+
+        function resetModalTimer() {
+            stopModalTimer();
+            modalTimerSeconds = modalTimerInitial;
+            updateModalTimerDisplay();
+        }
+
+        function markDrillDone(drillId) {
+            const today = getTodayKey();
+            const current = state.drillsLog[drillId] || { count: 0, lastDate: '' };
+            
+            state.drillsLog[drillId] = {
+                count: current.count + 1,
+                lastDate: today
+            };
+
+            localStorage.setItem(STORAGE_KEYS.DRILLS_LOG, JSON.stringify(state.drillsLog));
+            renderDrills();
+            updateTodayDrillsCount();
+            showToast('Prova registrata! Un passo concreto verso la calma.', 'success');
+        }
+
+        function updateTodayDrillsCount() {
+            const today = getTodayKey();
+            const count = Object.values(state.drillsLog).filter(item => item.lastDate === today).length;
+            const badge = document.getElementById('today-drills-count');
+            if (badge) badge.textContent = count;
+        }
+
+        // =========================================================================
+        // 8. LOGICA GRATITUDINE & 101 DESIDERI
+        // =========================================================================
+        function loadTodayGratitude() {
+            const today = getTodayKey();
+            const dateLabel = document.getElementById('gratitude-date-label');
+            if (dateLabel) {
+                const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+                dateLabel.textContent = new Date().toLocaleDateString('it-IT', options);
+            }
+
+            try {
+                const allGrat = JSON.parse(localStorage.getItem(STORAGE_KEYS.GRATITUDE) || '{}');
+                const todayData = allGrat[today] || ['', '', ''];
+                document.getElementById('grat-1').value = todayData[0] || '';
+                document.getElementById('grat-2').value = todayData[1] || '';
+                document.getElementById('grat-3').value = todayData[2] || '';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveGratitude() {
+            const today = getTodayKey();
+            const values = [
+                document.getElementById('grat-1').value.trim(),
+                document.getElementById('grat-2').value.trim(),
+                document.getElementById('grat-3').value.trim()
+            ];
+
+            try {
+                const allGrat = JSON.parse(localStorage.getItem(STORAGE_KEYS.GRATITUDE) || '{}');
+                allGrat[today] = values;
+                localStorage.setItem(STORAGE_KEYS.GRATITUDE, JSON.stringify(allGrat));
+                showToast('Gratitudine di oggi salvata! Il filtro mentale è aggiornato.', 'success');
+            } catch (e) {
+                showToast('Impossibile salvare nel browser.', 'amber');
+            }
+        }
+
+        function addWish(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-wish-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            if (state.wishes.length >= 101) {
+                showToast('Hai già raggiunto 101 desideri! Realizzane uno prima di aggiungerne altri.', 'amber');
+                return;
+            }
+
+            state.wishes.unshift({
+                id: 'w-' + Date.now(),
+                text: text,
+                done: false
+            });
+
+            input.value = '';
+            saveWishesState();
+            renderWishes();
+            showToast('Desiderio aggiunto alla tua bussola!', 'amber');
+        }
+
+        function toggleWish(id) {
+            state.wishes = state.wishes.map(w => {
+                if (w.id === id) {
+                    const nextState = !w.done;
+                    if (nextState) showToast('Desiderio spuntato come realizzato! Grazie!', 'success');
+                    return { ...w, done: nextState };
+                }
+                return w;
+            });
+            saveWishesState();
+            renderWishes();
+        }
+
+        function deleteWish(id) {
+            state.wishes = state.wishes.filter(w => w.id !== id);
+            saveWishesState();
+            renderWishes();
+            showToast('Desiderio rimosso.');
+        }
+
+        function editWishText(id, newText) {
+            const cleaned = newText.trim();
+            if (!cleaned) {
+                renderWishes();
+                return;
+            }
+            state.wishes = state.wishes.map(w => w.id === id ? { ...w, text: cleaned } : w);
+            saveWishesState();
+        }
+
+        function setWishFilter(filter) {
+            state.wishFilter = filter;
+            ['all', 'active', 'done'].forEach(f => {
+                const btn = document.getElementById(`wish-filter-${f}`);
+                if (f === filter) {
+                    btn.className = 'text-xs font-semibold px-3 py-1 rounded-lg bg-slate-800 text-white';
+                } else {
+                    btn.className = 'text-xs font-semibold px-3 py-1 rounded-lg text-slate-400 hover:text-white';
+                }
+            });
+            renderWishes();
+        }
+
+        function renderWishes() {
+            const list = document.getElementById('wishes-list');
+            const total = state.wishes.length;
+            const completed = state.wishes.filter(w => w.done).length;
+
+            document.getElementById('wishes-counter-text').textContent = `${total} / 101 Desideri`;
+            document.getElementById('wishes-completed-text').textContent = `${completed} realizzati`;
+            
+            const pct = Math.max(3, Math.min(100, Math.round((total / 101) * 100)));
+            document.getElementById('wishes-progress-bar').style.width = `${pct}%`;
+
+            const filtered = state.wishes.filter(w => {
+                if (state.wishFilter === 'active') return !w.done;
+                if (state.wishFilter === 'done') return w.done;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Nessun desiderio in questa vista.</p>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map((wish, index) => `
+                <div class="group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950/80 border ${wish.done ? 'border-sage-500/30 bg-sage-950/10' : 'border-slate-800/90 hover:border-slate-700'} transition-all">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <button onclick="toggleWish('${wish.id}')" class="w-6 h-6 rounded-lg border shrink-0 flex items-center justify-center transition-colors ${wish.done ? 'bg-sage-500 border-sage-500 text-slate-950' : 'border-slate-600 hover:border-amber-400'}">
+                            ${wish.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                        </button>
+                        <span 
+                            contenteditable="true" 
+                            onblur="editWishText('${wish.id}', this.textContent)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+                            class="text-sm md:text-base outline-none focus:bg-slate-900 focus:px-2 focus:py-0.5 rounded w-full ${wish.done ? 'line-through text-slate-500' : 'text-slate-100'}"
+                        >${escapeHtml(wish.text)}</span>
+                    </div>
+                    <button onclick="deleteWish('${wish.id}')" class="text-slate-600 hover:text-red-400 p-1.5 rounded-lg transition-colors shrink-0" title="Elimina desiderio">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
